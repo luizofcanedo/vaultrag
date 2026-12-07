@@ -14,7 +14,9 @@ A production-oriented private enterprise knowledge platform built with **FastAPI
 > **Runs 100% locally out of the box — zero paid API keys required.**  
 > Includes a deterministic `local-grounded` mode and pre-seeded synthetic company documents (*Northstar Manufacturing*) so you can run `docker compose up --build` and evaluate every feature immediately.
 
-> **Watch the Demo:** [Demo Overview Video (MOV)](docs/media/demo-overview.mov)
+<p align="center">
+  <img src="docs/media/demo-overview.gif" alt="VaultRAG Demo Overview" width="100%" />
+</p>
 
 ---
 
@@ -152,7 +154,7 @@ vaultrag/
 ├── backend/              # FastAPI app, SQLAlchemy async models, hybrid RAG, RBAC, LLM adapters, seed docs
 ├── frontend/             # React + TypeScript + Tailwind editorial UI
 ├── mcp_server/           # Scoped read-only Model Context Protocol (MCP) server
-├── docs/media/           # Demo video & architecture diagram
+├── docs/media/           # Demo GIF & architecture diagram
 ├── .github/workflows/    # Automated pytest + lint CI pipeline
 ├── docker-compose.yml    # 1-command full-stack setup (PostgreSQL/pgvector, API, UI)
 └── .env.example          # Environment configuration template
