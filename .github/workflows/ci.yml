@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    name: Backend Pytest (PostgreSQL 16 + pgvector)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: vaultrag
+          POSTGRES_PASSWORD: vaultrag_ci_password
+          POSTGRES_DB: vaultrag_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U vaultrag -d vaultrag_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+
+      - name: Run pytest suite
+        working-directory: backend
+        env:
+          TEST_DATABASE_URL: postgresql+asyncpg://vaultrag:vaultrag_ci_password@localhost:5432/vaultrag_test
+          SECRET_KEY: ci-test-secret-key-not-for-production-0123456789
+          RATE_LIMIT_ENABLED: "false"
+        run: pytest -v
+
+  frontend-build:
+    name: Frontend TypeScript & Vite Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install and build frontend
+        working-directory: frontend
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+  mcp-syntax-check:
+    name: MCP Server Dependency & Import Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install MCP dependencies and verify import
+        working-directory: mcp_server
+        run: |
+          pip install -r requirements.txt
+          python -c "import client, server; print('MCP server import OK')"

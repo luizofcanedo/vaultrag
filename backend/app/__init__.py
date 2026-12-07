@@ -1,0 +1,1 @@
+"""VaultRAG backend application package."""
